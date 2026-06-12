@@ -25,8 +25,19 @@ Together: PNG for *how it looks*, HTML for *what it says / which token*.
 | `mockup_png/notification_page.png` | Notifications center (Notifs) | 4 |
 | `mockup_png/profil_page.png` | Profile — account & privacy | 2 / 7 |
 
-**Pending:** admin console screens (Tableau de bord, Posts, Familles — mockup HTML §04–06)
-have no PNG exports yet; reference the HTML for those until added.
+## Screen index (admin console)
+
+| File | Screen | Phase |
+|---|---|---|
+| `mockup_png/admin_dashboard.png` | Tableau de bord — to-handle + live activity | 6 |
+| `mockup_png/create_new_post.png` | Composer — type, targeting, content | 3 |
+| `mockup_png/create_new_post_bottom.png` | Composer — attachments, options, send | 3 |
+| `mockup_png/admin_posts.png` | Posts — overview & trends | 6 |
+| `mockup_png/admin_posts_bottom.png` | Posts — history table | 6 |
+| `mockup_png/post_analytics.png` | Post analytics — reach funnel | 6 |
+| `mockup_png/post_analytics_bottom.png` | Post analytics — per-class + follow-up | 6 |
+| `mockup_png/families.png` | Familles — table, states, filters | 6 |
+| `mockup_png/families_parent_page.png` | Family detail — edit, children, account | 6 |
 
 ## Convention for new PNGs
 
