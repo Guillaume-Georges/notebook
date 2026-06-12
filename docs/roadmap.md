@@ -28,11 +28,27 @@ as we reach it.
 
 ## Phase 0 — Foundations & walking skeleton
 Monorepo (pnpm + Turborepo): `apps/{api,admin,parent}`, `packages/{db,shared,ui}`. TS config,
-lint/format, CI skeleton (typecheck/test/build), docker-compose for local dev, Caddy config.
-Neon + Drizzle wired; design tokens in `packages/ui` (`#2E4BD8`, Hanken Grotesk / Space Mono);
-empty `react-i18next` scaffold; tRPC end-to-end with one trivial procedure reaching both
-clients; health check.
+lint/format, CI skeleton, docker-compose for local dev, Caddy config. Neon + Drizzle wired;
+design tokens in `packages/ui` (`#2E4BD8`, Hanken Grotesk / Space Mono); empty `react-i18next`
+scaffold; tRPC end-to-end with one trivial procedure reaching both clients; health check.
 **Exit:** a request flows client → tRPC → Neon → back; both apps boot; deployable shell.
+
+Sub-phases (`✅ done · 🔌 needs Neon URL · ⏳ pending`):
+
+- **0.1 Monorepo scaffold** ✅ — pnpm workspaces + Turborepo, 3 apps + 3 packages, shared
+  `tsconfig.base.json`, Prettier + ESLint (flat), `.env.example`.
+- **0.2 API skeleton** ✅ — Fastify + tRPC (`@trpc/server`), `health.ping` (no DB) +
+  `health.db` (Neon round-trip), `GET /health`, structured logging.
+- **0.3 DB wiring** ✅ / 🔌 — Drizzle client (`packages/db`, node-postgres pool) + drizzle-kit
+  config (direct conn for migrations). Live round-trip pending the Neon connection string.
+- **0.4 Web clients** ✅ — Vite + React 19 for `admin` and `parent`, `@trpc/react-query`
+  client, design tokens, empty `react-i18next`.
+- **0.5 Walking skeleton** ✅ / 🔌 — client → tRPC → API verified (`health.ping`); the
+  client → tRPC → **Neon** → back leg lights up once `DATABASE_URL` is set.
+- **0.6 Local infra** ⏳ — docker-compose + Caddy; CI (typecheck/build) in GitHub Actions.
+
+**Verified:** `pnpm -r typecheck` clean (6/6); API serves `/health` + `health.ping`; both
+clients `vite build` to static bundles.
 
 ## Phase 1 — Data model & seed
 Full Drizzle schema: school / levels / classes, families / parents / children + memberships,

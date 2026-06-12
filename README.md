@@ -123,9 +123,16 @@ The file is a self-contained bundled export (fonts and assets inline); no server
 ## Repository layout
 
 ```
-README.md                  this overview
-docs/mockup-review.md       product/UX review — risks & open questions to resolve
-mockups/school-app-v1.html  design source of truth (bundled, self-contained)
+apps/
+  api/        Node + TypeScript · Fastify + tRPC · health/DB checks
+  admin/      React + Vite — web console
+  parent/     React + Vite — PWA, wrapped by Capacitor for Android
+packages/
+  db/         Drizzle schema + client (Neon / node-postgres)
+  shared/     locales, shared types/constants
+  ui/         design tokens (#2E4BD8, Hanken Grotesk / Space Mono)
+docs/         architecture · roadmap · mockup-review
+mockups/      design source of truth (bundled HTML + per-screen PNGs)
 ```
 
 ## Stack
@@ -145,3 +152,28 @@ Chosen to ship fast but stay robust long-term — full rationale in
 are deferred behind clean seams (see architecture §11). The open risks that still shape
 the build — email coverage, the school↔APE roster agreement, and Q&A moderation — are
 tracked in [docs/mockup-review.md](docs/mockup-review.md).
+
+## Development
+
+Requires Node ≥ 22 and pnpm (`corepack prepare pnpm@latest --activate`).
+
+```bash
+pnpm install
+pnpm -r typecheck        # typecheck all packages
+pnpm --filter @liaison/admin --filter @liaison/parent build   # build clients
+```
+
+Run the stack locally (three terminals, or `pnpm dev` via Turborepo):
+
+```bash
+pnpm --filter @liaison/api dev      # API on :3000  (tRPC at /trpc)
+pnpm --filter @liaison/admin dev    # console on :5173
+pnpm --filter @liaison/parent dev   # parent app on :5174
+```
+
+**Database (Neon).** Copy `.env.example` → `.env` and set `DATABASE_URL` (pooled) and
+`DATABASE_URL_UNPOOLED` (direct, for migrations). The app boots without it — the API's
+`health.ping` works and `health.db` reports "not connected" until the URL is set. `.env`
+is gitignored; in production these come from Doppler.
+
+Current status: see the Phase 0 sub-phases in [docs/roadmap.md](docs/roadmap.md).
