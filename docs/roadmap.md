@@ -39,16 +39,16 @@ Sub-phases (`✅ done · 🔌 needs Neon URL · ⏳ pending`):
   `tsconfig.base.json`, Prettier + ESLint (flat), `.env.example`.
 - **0.2 API skeleton** ✅ — Fastify + tRPC (`@trpc/server`), `health.ping` (no DB) +
   `health.db` (Neon round-trip), `GET /health`, structured logging.
-- **0.3 DB wiring** ✅ / 🔌 — Drizzle client (`packages/db`, node-postgres pool) + drizzle-kit
-  config (direct conn for migrations). Live round-trip pending the Neon connection string.
+- **0.3 DB wiring** ✅ — Drizzle client (`packages/db`, node-postgres pool) + drizzle-kit
+  config (direct conn for migrations). Neon connected & verified (`health.db`).
 - **0.4 Web clients** ✅ — Vite + React 19 for `admin` and `parent`, `@trpc/react-query`
   client, design tokens, empty `react-i18next`.
-- **0.5 Walking skeleton** ✅ / 🔌 — client → tRPC → API verified (`health.ping`); the
-  client → tRPC → **Neon** → back leg lights up once `DATABASE_URL` is set.
+- **0.5 Walking skeleton** ✅ — full client → tRPC → API → **Neon** → back round-trip
+  verified end to end.
 - **0.6 Local infra** ⏳ — docker-compose + Caddy; CI (typecheck/build) in GitHub Actions.
 
-**Verified:** `pnpm -r typecheck` clean (6/6); API serves `/health` + `health.ping`; both
-clients `vite build` to static bundles.
+**Verified:** `pnpm -r typecheck` clean (6/6); API serves `/health`, `health.ping`, and
+`health.db` (live Neon `SELECT now()`); both clients `vite build` to static bundles.
 
 ## Phase 1 — Data model & seed
 Full Drizzle schema: school / levels / classes, families / parents / children + memberships,
