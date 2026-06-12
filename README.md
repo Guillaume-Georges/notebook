@@ -128,8 +128,20 @@ docs/mockup-review.md       product/UX review — risks & open questions to reso
 mockups/school-app-v1.html  design source of truth (bundled, self-contained)
 ```
 
-## Next
+## Stack
 
-Stack & infrastructure — chosen to ship fast but stay robust long-term — to be decided.
-The review doc lists the constraints that should drive those choices (privacy posture,
-the school↔APE roster dependency, trilingual authoring, push/SMS fallback, moderation).
+Chosen to ship fast but stay robust long-term — full rationale in
+[docs/architecture.md](docs/architecture.md).
+
+- **Clients:** React + Vite — admin console (web) and parent app (Android via Capacitor,
+  also served as a web/PWA).
+- **API:** Node + TypeScript, Fastify + tRPC, SSE for live activity.
+- **Data:** Neon Postgres + Drizzle; Postgres FTS for search; Cloudflare R2 for files.
+- **Notifications:** FCM push (Android) + in-app center + Resend email, dispatched via a
+  Postgres job queue (graphile-worker). See the architecture doc's Notifications section.
+- **Infra:** self-hosted (docker-compose, Caddy + Cloudflare), Doppler for secrets.
+
+**v1 scope:** Android-only and email-only, by design — iOS, SMS/WhatsApp, and Meilisearch
+are deferred behind clean seams (see architecture §11). The open risks that still shape
+the build — email coverage, the school↔APE roster agreement, and Q&A moderation — are
+tracked in [docs/mockup-review.md](docs/mockup-review.md).
