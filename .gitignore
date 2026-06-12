@@ -1,0 +1,16 @@
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Env / secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Dependencies / build (for when code lands)
+node_modules/
+dist/
+build/
+*.log
