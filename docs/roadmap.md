@@ -45,10 +45,14 @@ Sub-phases (`✅ done · 🔌 needs Neon URL · ⏳ pending`):
   client, design tokens, empty `react-i18next`.
 - **0.5 Walking skeleton** ✅ — full client → tRPC → API → **Neon** → back round-trip
   verified end to end.
-- **0.6 Local infra** ⏳ — docker-compose + Caddy; CI (typecheck/build) in GitHub Actions.
+- **0.6 Infra** ✅ — API bundled to one self-contained file (tsup → CJS), multi-stage
+  Dockerfile (229 MB image), docker-compose (api + Caddy), Caddyfile (TLS + SPA hosting),
+  GitHub Actions CI (typecheck + build).
 
-**Verified:** `pnpm -r typecheck` clean (6/6); API serves `/health`, `health.ping`, and
-`health.db` (live Neon `SELECT now()`); both clients `vite build` to static bundles.
+**Phase 0 complete.** Verified: `pnpm -r typecheck` clean (6/6); API serves `/health`,
+`health.ping`, and `health.db` (live Neon `SELECT now()`); both clients `vite build` to
+static bundles; API Docker image builds, runs standalone (no node_modules), and serves the
+API; `pnpm -r build` (the CI path) green.
 
 ## Phase 1 — Data model & seed
 Full Drizzle schema: school / levels / classes, families / parents / children + memberships,

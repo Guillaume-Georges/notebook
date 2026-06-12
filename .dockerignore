@@ -1,0 +1,15 @@
+# Reinstalled / rebuilt inside the image
+**/node_modules
+**/dist
+**/.turbo
+
+# Never ship into build context
+.git
+.github
+.env
+.env.*
+mockups
+*.log
+.claude
+.vscode
+.idea

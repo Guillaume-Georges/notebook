@@ -1,0 +1,25 @@
+# Production reverse proxy + static host. Caddy terminates TLS (Let's Encrypt);
+# Cloudflare sits in front. Replace the domains with yours. SPAs use try_files so
+# client-side routing works on deep links.
+#
+# Build clients with the API origin baked in, e.g.
+#   VITE_API_URL=https://api.liaison.app/trpc pnpm --filter @liaison/admin build
+
+api.liaison.app {
+	reverse_proxy api:3000
+}
+
+admin.liaison.app {
+	root * /srv/admin
+	encode gzip
+	try_files {path} /index.html
+	file_server
+}
+
+# Parent app web/PWA fallback (Android ships via Capacitor).
+app.liaison.app {
+	root * /srv/parent
+	encode gzip
+	try_files {path} /index.html
+	file_server
+}

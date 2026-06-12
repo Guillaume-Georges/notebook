@@ -177,3 +177,15 @@ pnpm --filter @liaison/parent dev   # parent app on :5174
 is gitignored; in production these come from Doppler.
 
 Current status: see the Phase 0 sub-phases in [docs/roadmap.md](docs/roadmap.md).
+
+### Self-host deploy
+
+The API bundles to a single self-contained file (`pnpm --filter @liaison/api build` →
+`dist/server.cjs`) and ships in a small node-only image. Caddy fronts it and serves the web
+bundles. See `docker-compose.yml` and `Caddyfile`.
+
+```bash
+pnpm --filter @liaison/admin --filter @liaison/parent build   # web bundles for Caddy
+doppler run -- docker compose up -d --build                   # prod: secrets via Doppler
+```
+

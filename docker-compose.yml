@@ -1,0 +1,41 @@
+# Self-host deploy shape. DB is Neon (external), files are R2 (external), jobs live in
+# Postgres — so the only stateful piece here is Caddy's cert store. The API image is a
+# single self-contained bundle.
+#
+# Prod: inject secrets via Doppler instead of .env, e.g.
+#   doppler run -- docker compose up -d --build
+# Build the web bundles first so Caddy can serve them:
+#   pnpm --filter @liaison/admin --filter @liaison/parent build
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env # DATABASE_URL, DATABASE_URL_UNPOOLED, … (gitignored; Doppler in prod)
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+    expose:
+      - '3000' # internal only; Caddy fronts it
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./apps/admin/dist:/srv/admin:ro
+      - ./apps/parent/dist:/srv/parent:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
