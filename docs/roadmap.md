@@ -54,13 +54,22 @@ Sub-phases (`✅ done · 🔌 needs Neon URL · ⏳ pending`):
 static bundles; API Docker image builds, runs standalone (no node_modules), and serves the
 API; `pnpm -r build` (the CI path) green.
 
-## Phase 1 — Data model & seed
-Full Drizzle schema: school / levels / classes, families / parents / children + memberships,
-invitations, admins / roles; posts (type, audience targeting, per-locale content, attachments,
-urgency, schedule); reactions, questions / threads, rsvp, polls / votes; notifications, devices,
-notification_preferences; read-telemetry events + aggregates. Migrations + dev seed from the
-mockup's data.
-**Exit:** schema migrates clean on Neon; seed loads the mockup's families / classes / posts.
+## Phase 1 — Data model & seed ✅
+Full Drizzle schema (26 tables, `packages/db/src/schema/`): grade_levels / classes;
+families / parents / children / **guardianships** / admins; invitations; posts +
+post_translations / post_audiences / post_attachments / post_events / polls / poll_options
+(+ translations); reactions / questions / answers / rsvps / votes; notifications / devices /
+notification_preferences; post_views + post_read_state. Migration `0000_*` applied to Neon;
+dev seed loads the mockup data.
+
+**Key modeling decision:** parent→child access is via **`guardianships`** (per-parent links,
+so separated parents / guardians see the right children); `families` is a household grouping
+for the console & import only — not the access boundary. Per-locale content lives in
+`*_translations` tables (missing row = version to write). "Delivered ≠ read": raw `post_views`
++ materialized `post_read_state`.
+
+**Exit (met):** `drizzle-kit migrate` applied 26 tables to Neon; seed loads
+families/classes/posts; guardianship & translation joins verified; `pnpm -r typecheck` clean.
 
 ## Phase 2 — Auth & onboarding (incl. consent)
 Admin: email + password, reset via Resend, roles, sessions. Parent: invitation code →

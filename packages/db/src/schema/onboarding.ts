@@ -1,0 +1,22 @@
+import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { primaryId, timestamps } from './columns';
+import { invitationStatusEnum } from './enums';
+import { families, parents } from './people';
+
+/** APE-issued invitation: a family (with children pre-attached) + a unique code.
+ *  The parent redeems it with email OTP. */
+export const invitations = pgTable('invitations', {
+  id: primaryId(),
+  familyId: uuid('family_id')
+    .notNull()
+    .references(() => families.id, { onDelete: 'cascade' }),
+  code: text('code').notNull().unique(), // e.g. 'LAO-7K2P'
+  email: text('email'),
+  phone: text('phone'),
+  status: invitationStatusEnum('status').notNull().default('pending'),
+  acceptedByParentId: uuid('accepted_by_parent_id').references(() => parents.id),
+  sentAt: timestamp('sent_at', { withTimezone: true }),
+  acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+  ...timestamps(),
+});
