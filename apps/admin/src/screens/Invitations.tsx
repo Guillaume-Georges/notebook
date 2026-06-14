@@ -1,6 +1,7 @@
 import { colors, fonts } from '@liaison/ui/tokens';
 import { useState } from 'react';
 import { trpc } from '../trpc';
+import { card, fieldLabel, input, primaryButton } from './styles';
 
 const CSV_PLACEHOLDER = `family_name,parent_full_name,parent_email,child_first_name,child_last_name,class_label
 Famille Nguyen,Linh Nguyen,linh@example.com,Kim,Nguyen,CM1 A
@@ -31,7 +32,7 @@ export function Invitations() {
       <h2 style={{ fontSize: 16, margin: '28px 0 12px' }}>
         Invitations émises {list.data && `(${list.data.length})`}
       </h2>
-      <div style={cardStyle}>
+      <div style={card}>
         {!list.data?.length ? (
           <p style={{ color: colors.muted, margin: 0 }}>Aucune invitation pour l'instant.</p>
         ) : (
@@ -90,17 +91,17 @@ function IssueForm({
         e.preventDefault();
         issue.mutate({ familyId, parentFullName, email: email || undefined });
       }}
-      style={{ ...cardStyle, marginBottom: 16 }}
+      style={{ ...card, marginBottom: 16 }}
     >
       <h2 style={{ fontSize: 16, margin: '0 0 14px' }}>Émettre une invitation</h2>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <label>
-          <span style={labelStyle}>Famille</span>
+          <span style={fieldLabel}>Famille</span>
           <select
             value={familyId}
             onChange={(e) => setFamilyId(e.target.value)}
             required
-            style={inputStyle}
+            style={input}
           >
             <option value="">Choisir…</option>
             {families.map((f) => (
@@ -112,22 +113,22 @@ function IssueForm({
           </select>
         </label>
         <label>
-          <span style={labelStyle}>Nom du parent</span>
+          <span style={fieldLabel}>Nom du parent</span>
           <input
             value={parentFullName}
             onChange={(e) => setParentFullName(e.target.value)}
             required
-            style={inputStyle}
+            style={input}
           />
         </label>
       </div>
       <label style={{ display: 'block', marginTop: 12 }}>
-        <span style={labelStyle}>Email (optionnel)</span>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} />
+        <span style={fieldLabel}>Email (optionnel)</span>
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={input} />
       </label>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 14 }}>
-        <button type="submit" disabled={issue.isPending} style={buttonStyle}>
+        <button type="submit" disabled={issue.isPending} style={primaryButton}>
           {issue.isPending ? '…' : 'Émettre le code'}
         </button>
         {issue.data && (
@@ -146,20 +147,20 @@ function ImportForm({ onImported }: { onImported: () => void }) {
   const importCsv = trpc.families.importCsv.useMutation({ onSuccess: onImported });
 
   return (
-    <div style={cardStyle}>
+    <div style={card}>
       <h2 style={{ fontSize: 16, margin: '0 0 14px' }}>Importer un CSV</h2>
       <textarea
         value={csv}
         onChange={(e) => setCsv(e.target.value)}
         placeholder={CSV_PLACEHOLDER}
         rows={5}
-        style={{ ...inputStyle, fontFamily: fonts.mono, fontSize: 12, resize: 'vertical' }}
+        style={{ ...input, fontFamily: fonts.mono, fontSize: 12, resize: 'vertical' }}
       />
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 12 }}>
         <button
           onClick={() => importCsv.mutate({ csv })}
           disabled={importCsv.isPending || !csv.trim()}
-          style={buttonStyle}
+          style={primaryButton}
         >
           {importCsv.isPending ? '…' : 'Importer'}
         </button>
@@ -204,36 +205,3 @@ const Td = ({ children, mono = false }: { children: React.ReactNode; mono?: bool
   <td style={{ padding: '10px 8px', fontFamily: mono ? fonts.mono : fonts.sans }}>{children}</td>
 );
 
-const cardStyle: React.CSSProperties = {
-  background: colors.surface,
-  border: `1px solid ${colors.border}`,
-  borderRadius: 14,
-  padding: 20,
-};
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: 12,
-  fontWeight: 600,
-  color: colors.muted,
-  marginBottom: 6,
-};
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '9px 11px',
-  borderRadius: 9,
-  border: `1px solid ${colors.border}`,
-  fontSize: 14,
-  fontFamily: fonts.sans,
-  background: colors.surface,
-};
-const buttonStyle: React.CSSProperties = {
-  padding: '9px 16px',
-  borderRadius: 9,
-  border: 'none',
-  background: colors.brand,
-  color: '#fff',
-  fontSize: 14,
-  fontWeight: 600,
-  fontFamily: fonts.sans,
-  cursor: 'pointer',
-};

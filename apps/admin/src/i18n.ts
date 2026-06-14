@@ -1,16 +1,15 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-// Phase 0 scaffold — real translation catalogs land in Phase 7.
+// i18n is wired from Phase 0 (cross-cutting "i18n-ready"). Console copy is
+// currently inline French — the APE Bureau's working language. The translation
+// catalogs are populated in Phase 7 (full trilingual UI); keeping the provider
+// mounted means switching strings to t() later needs no plumbing.
 void i18n.use(initReactI18next).init({
   lng: 'fr',
   fallbackLng: 'fr',
   interpolation: { escapeValue: false },
-  resources: {
-    fr: { translation: { surface: 'Console', skeleton: 'Squelette — client → tRPC → API → Neon.' } },
-    en: { translation: { surface: 'Console', skeleton: 'Skeleton — client → tRPC → API → Neon.' } },
-    lo: { translation: { surface: 'ຄອນໂຊນ', skeleton: 'client → tRPC → API → Neon.' } },
-  },
+  resources: { lo: { translation: {} }, fr: { translation: {} }, en: { translation: {} } },
 });
 
 export default i18n;

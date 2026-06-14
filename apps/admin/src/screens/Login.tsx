@@ -1,6 +1,7 @@
 import { colors, fonts } from '@liaison/ui/tokens';
 import { useState, type FormEvent } from 'react';
 import { trpc } from '../trpc';
+import { fieldLabel, input, primaryButton } from './styles';
 
 /** APE Bureau sign-in. On success the session cookie is set and `admin.me`
  *  is invalidated, which flips the app to the authenticated shell. */
@@ -69,7 +70,7 @@ export function Login() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            style={inputStyle}
+            style={input}
           />
         </Field>
         <Field label="Mot de passe">
@@ -79,7 +80,7 @@ export function Login() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={inputStyle}
+            style={input}
           />
         </Field>
 
@@ -91,7 +92,7 @@ export function Login() {
           </p>
         )}
 
-        <button type="submit" disabled={login.isPending} style={buttonStyle}>
+        <button type="submit" disabled={login.isPending} style={submitButton}>
           {login.isPending ? '…' : 'Se connecter'}
         </button>
       </form>
@@ -102,34 +103,17 @@ export function Login() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label style={{ display: 'block', marginBottom: 14 }}>
-      <span style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 6 }}>
-        {label}
-      </span>
+      <span style={fieldLabel}>{label}</span>
       {children}
     </label>
   );
 }
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '10px 12px',
-  borderRadius: 10,
-  border: `1px solid ${colors.border}`,
-  fontSize: 14,
-  fontFamily: fonts.sans,
-  outlineColor: colors.brand,
-};
-
-const buttonStyle: React.CSSProperties = {
+// Full-width variant of the shared primary button for the login submit.
+const submitButton: React.CSSProperties = {
+  ...primaryButton,
   width: '100%',
   marginTop: 8,
-  padding: '11px 12px',
-  borderRadius: 10,
-  border: 'none',
-  background: colors.brand,
-  color: '#fff',
+  padding: '12px 16px',
   fontSize: 15,
-  fontWeight: 600,
-  fontFamily: fonts.sans,
-  cursor: 'pointer',
 };

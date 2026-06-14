@@ -9,18 +9,21 @@ import { trpc } from './trpc';
  *  an error means the token is stale (cleared → back to onboarding). */
 export function App() {
   const [token, setTokenState] = useState<string | null>(getToken());
+  const [expired, setExpired] = useState(false);
   const utils = trpc.useUtils();
   const me = trpc.parent.me.useQuery(undefined, { enabled: !!token, retry: false });
 
-  // Stale/invalid token → drop it and return to onboarding.
+  // Stale/invalid token → drop it, flag the expiry, and return to onboarding.
   useEffect(() => {
     if (token && me.isError) {
       clearToken();
       setTokenState(null);
+      setExpired(true);
     }
   }, [token, me.isError]);
 
   function handleAuthenticated(newToken: string) {
+    setExpired(false);
     setTokenState(newToken);
     void utils.parent.me.invalidate();
   }
@@ -28,11 +31,12 @@ export function App() {
   function handleLogout() {
     clearToken();
     setTokenState(null);
+    setExpired(false);
     utils.parent.me.reset();
   }
 
   if (!token) {
-    return <Onboarding onAuthenticated={handleAuthenticated} expired={me.isError} />;
+    return <Onboarding onAuthenticated={handleAuthenticated} expired={expired} />;
   }
   if (me.data) {
     return <Home me={me.data} onLogout={handleLogout} />;
