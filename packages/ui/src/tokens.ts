@@ -17,6 +17,7 @@ export const colors = {
   muted: '#6B7280',
   surface: '#FFFFFF',
   background: '#F5F6F8',
+  border: '#E5E7EB',
 } as const;
 
 /** Color per audience level (placeholder palette — refine from mockup). */

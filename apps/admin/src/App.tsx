@@ -1,30 +1,29 @@
 import { colors, fonts } from '@liaison/ui/tokens';
-import { useTranslation } from 'react-i18next';
+import { Login } from './screens/Login';
+import { Shell } from './screens/Shell';
 import { trpc } from './trpc';
 
+/** Auth gate: `admin.me` returns the admin when a valid session cookie is
+ *  present (→ Shell), or 401s (→ Login). `retry: false` so an unauthenticated
+ *  visitor lands on Login immediately instead of retrying the 401. */
 export function App() {
-  const { t } = useTranslation();
-  const ping = trpc.health.ping.useQuery();
-  const dbCheck = trpc.health.db.useQuery();
+  const me = trpc.admin.me.useQuery(undefined, { retry: false });
 
-  return (
-    <main style={{ fontFamily: fonts.sans, maxWidth: 640, margin: '0 auto', padding: 32 }}>
-      <h1 style={{ color: colors.brand }}>Liaison · {t('surface')}</h1>
-      <p style={{ color: colors.muted }}>{t('skeleton')}</p>
+  if (me.isLoading) {
+    return (
+      <div
+        style={{
+          minHeight: '100%',
+          display: 'grid',
+          placeItems: 'center',
+          fontFamily: fonts.sans,
+          color: colors.muted,
+        }}
+      >
+        …
+      </div>
+    );
+  }
 
-      <h2>API</h2>
-      <pre style={{ fontFamily: fonts.mono, background: colors.background, padding: 12 }}>
-        {ping.isLoading ? '…' : JSON.stringify(ping.data, null, 2)}
-      </pre>
-
-      <h2>DB (Neon)</h2>
-      <pre style={{ fontFamily: fonts.mono, background: colors.background, padding: 12 }}>
-        {dbCheck.isLoading
-          ? '…'
-          : dbCheck.error
-            ? `Not connected yet — set DATABASE_URL. (${dbCheck.error.message})`
-            : JSON.stringify(dbCheck.data, null, 2)}
-      </pre>
-    </main>
-  );
+  return me.data ? <Shell admin={me.data} /> : <Login />;
 }

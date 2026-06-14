@@ -11,7 +11,15 @@ const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/trpc';
 function Root() {
   const [queryClient] = useState(() => new QueryClient());
   const [trpcClient] = useState(() =>
-    trpc.createClient({ links: [httpBatchLink({ url: API_URL })] }),
+    trpc.createClient({
+      links: [
+        httpBatchLink({
+          url: API_URL,
+          // Send/receive the admin session cookie cross-origin (Vite → API).
+          fetch: (url, options) => fetch(url, { ...options, credentials: 'include' }),
+        }),
+      ],
+    }),
   );
 
   return (

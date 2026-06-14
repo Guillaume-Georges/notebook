@@ -92,8 +92,10 @@ Sub-phases:
 - **2.2 Parent onboarding (API)** ✅ — `onboarding.checkCode → requestOtp → verifyOtp →
   complete` (short-lived ticket between verify and complete; account + guardianships +
   consent created in one transaction); `parent.me`. Seed invite `LAO-7K2P` (Famille Martin).
+- **2.1-UI Admin console** ✅ — email/password login → HttpOnly cookie session →
+  guarded shell (sidebar chrome + greeting + logout). `admin.me` gates Login vs Shell;
+  cross-origin credentialed cookie flow (Vite → API) verified via CORS preflight.
 - **2.3 Parent app UI** ⏳ — onboarding wizard + full-transparency consent + Profil screen.
-- **2.1-UI Admin console** ⏳ — login + guarded shell.
 - **2.4 Console invite issue + CSV import** ⏳.
 
 **Backend verified** (live Neon): admin login→cookie→`me` (401 without); parent funnel
