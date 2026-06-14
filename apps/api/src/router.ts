@@ -1,7 +1,14 @@
 import { sql } from '@liaison/db';
+import { adminRouter } from './routers/admin';
+import { onboardingRouter } from './routers/onboarding';
+import { parentRouter } from './routers/parent';
 import { publicProcedure, router } from './trpc';
 
 export const appRouter = router({
+  admin: adminRouter,
+  onboarding: onboardingRouter,
+  parent: parentRouter,
+
   health: router({
     /** Liveness — no DB. Proves client → tRPC → API wiring. */
     ping: publicProcedure.query(() => ({

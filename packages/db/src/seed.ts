@@ -3,9 +3,15 @@
 //
 //   pnpm --filter @liaison/db db:seed
 
+import { hashPassword } from '@liaison/shared/password';
 import { sql } from 'drizzle-orm';
 import { createDb } from './index';
 import * as s from './schema';
+
+// Dev credentials — printed at the end so they're easy to use locally.
+const ADMIN_EMAIL = 'bureau@ape.example';
+const ADMIN_PASSWORD = 'liaison-dev';
+const INVITE_CODE = 'LAO-7K2P';
 
 for (const p of ['.env', '../../.env']) {
   try {
@@ -23,10 +29,10 @@ async function main() {
   await db.execute(sql`
     truncate table
       grade_levels, classes, families, parents, children, guardianships, admins,
-      invitations, posts, post_translations, post_audiences, post_attachments,
-      post_events, polls, poll_options, poll_option_translations, reactions,
-      questions, answers, rsvps, votes, notifications, devices,
-      notification_preferences, post_views, post_read_state
+      admin_sessions, verification_codes, invitations, posts, post_translations,
+      post_audiences, post_attachments, post_events, polls, poll_options,
+      poll_option_translations, reactions, questions, answers, rsvps, votes,
+      notifications, devices, notification_preferences, post_views, post_read_state
     restart identity cascade
   `);
 
@@ -86,13 +92,30 @@ async function main() {
     .returning({ id: s.children.id });
   await db.insert(s.guardianships).values(kids.map((k) => ({ parentId: parent!.id, childId: k.id })));
 
-  // --- APE Bureau admin (password set properly in Phase 2 auth) ---
+  // --- a second, un-onboarded family with a pending invitation (onboarding demo) ---
+  const [martinFamily] = await db
+    .insert(s.families)
+    .values({ name: 'Famille Martin' })
+    .returning({ id: s.families.id });
+  await db.insert(s.children).values([
+    { familyId: martinFamily!.id, classId: cm1a!.id, firstName: 'Emma', lastName: 'Martin', birthYear: 2015 },
+  ]);
+  await db.insert(s.invitations).values({
+    familyId: martinFamily!.id,
+    code: INVITE_CODE,
+    parentFullName: 'Claire Martin',
+    email: 'claire.martin@example.com',
+    status: 'pending',
+    sentAt: new Date(),
+  });
+
+  // --- APE Bureau admin ---
   const [admin] = await db
     .insert(s.admins)
     .values({
       fullName: 'Bureau APE',
-      email: 'bureau@ape.example',
-      passwordHash: 'PLACEHOLDER_SET_IN_PHASE_2',
+      email: ADMIN_EMAIL,
+      passwordHash: hashPassword(ADMIN_PASSWORD),
       role: 'admin',
     })
     .returning({ id: s.admins.id });
@@ -151,8 +174,11 @@ async function main() {
     .values(options.map((o, i) => ({ optionId: o.id, locale: 'fr' as const, label: optionLabels[i]! })));
 
   console.log('Seed complete:');
-  console.log(`  ${grades.length} grade levels, 3 classes, 1 family, 1 parent, 2 children`);
-  console.log('  1 admin, 3 posts (annonce, event, poll)');
+  console.log(`  ${grades.length} grade levels, 3 classes, 2 families, 1 parent, 3 children`);
+  console.log('  1 admin, 3 posts (annonce, event, poll), 1 pending invitation');
+  console.log('');
+  console.log('  Admin login:   ', ADMIN_EMAIL, '/', ADMIN_PASSWORD);
+  console.log('  Parent invite: ', INVITE_CODE, '(email claire.martin@example.com)');
 }
 
 main()

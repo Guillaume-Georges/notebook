@@ -1,4 +1,8 @@
 {
   "extends": "../../tsconfig.base.json",
+  "comment": "node types for src/password.ts (crypto); root index stays browser-safe",
+  "compilerOptions": {
+    "types": ["node"]
+  },
   "include": ["src"]
 }

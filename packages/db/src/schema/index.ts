@@ -3,6 +3,7 @@ export * from './enums';
 export * from './org';
 export * from './people';
 export * from './onboarding';
+export * from './auth';
 export * from './posts';
 export * from './engagement';
 export * from './notifications';

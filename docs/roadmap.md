@@ -71,13 +71,37 @@ for the console & import only — not the access boundary. Per-locale content li
 **Exit (met):** `drizzle-kit migrate` applied 26 tables to Neon; seed loads
 families/classes/posts; guardianship & translation joins verified; `pnpm -r typecheck` clean.
 
-## Phase 2 — Auth & onboarding (incl. consent)
+## Phase 2 — Auth & onboarding (incl. consent) — backend ✅, UI ⏳
 Admin: email + password, reset via Resend, roles, sessions. Parent: invitation code →
 **email OTP** → **consent / transparency screen** → confirm pre-attached children → account
 (JWT). Minimal console-side invite issue + CSV import.
 *Refs:* `homescreen_sign_up_page.png`, `homescreen_sign_up_page_confirm.png`, `profil_page.png`.
 **Exit:** both user types log in; a parent completes onboarding with children attached and
 consent recorded.
+
+Sub-phases:
+
+- **2.0 Auth foundation (API)** ✅ — migrations `0001`–`0003` (verification_codes,
+  admin_sessions; invitations.parent_full_name NOT NULL; parents.consent_version). Crypto
+  is zero-dependency `node:crypto`: scrypt passwords (`@liaison/shared/password`, shared
+  with the seed), HS256 parent JWTs, sha256-hashed session/OTP tokens. `Mailer` seam
+  (Resend behind env; dev logs the OTP). Auth-aware context + `adminProcedure` /
+  `parentProcedure`.
+- **2.1 Admin auth (API)** ✅ — `admin.login/me/logout/requestPasswordReset/resetPassword`;
+  HttpOnly cookie sessions; real password hash in the seed (`bureau@ape.example`).
+- **2.2 Parent onboarding (API)** ✅ — `onboarding.checkCode → requestOtp → verifyOtp →
+  complete` (short-lived ticket between verify and complete; account + guardianships +
+  consent created in one transaction); `parent.me`. Seed invite `LAO-7K2P` (Famille Martin).
+- **2.3 Parent app UI** ⏳ — onboarding wizard + full-transparency consent + Profil screen.
+- **2.1-UI Admin console** ⏳ — login + guarded shell.
+- **2.4 Console invite issue + CSV import** ⏳.
+
+**Backend verified** (live Neon): admin login→cookie→`me` (401 without); parent funnel
+code→OTP→ticket→JWT→`parent.me` with the pre-attached child linked via guardianship and
+consent recorded; replayed onboarding ticket → `CONFLICT`. `pnpm -r typecheck` + `build` green.
+
+*Design divergence (noted in code):* the confirm mockup shows a phone OTP (+856); v1 is
+**email** OTP per architecture §2 — the PNG will be updated, not the code.
 
 ## Phase 3 — Post core loop (compose → deliver → read)
 Console composer (type, target by niveau / classe, 3-locale content, R2 attachments, urgency,

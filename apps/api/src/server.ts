@@ -10,7 +10,10 @@ const port = Number(process.env.PORT ?? 3000);
 async function main() {
   const app = Fastify({ logger: true });
 
-  await app.register(cors, { origin: true });
+  // `credentials: true` is required so the admin console can send its session
+  // cookie cross-origin (Vite dev server → API). `origin: true` reflects the
+  // request origin, which is necessary when credentials are allowed.
+  await app.register(cors, { origin: true, credentials: true });
   await app.register(fastifyTRPCPlugin, {
     prefix: '/trpc',
     trpcOptions: { router: appRouter, createContext },

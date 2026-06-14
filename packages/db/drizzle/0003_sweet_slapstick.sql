@@ -1,0 +1,1 @@
+ALTER TABLE "invitations" ALTER COLUMN "parent_full_name" SET NOT NULL;

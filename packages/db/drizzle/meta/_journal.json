@@ -8,6 +8,27 @@
       "when": 1781263481653,
       "tag": "0000_flowery_captain_universe",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1781426581641,
+      "tag": "0001_wet_ricochet",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1781426906792,
+      "tag": "0002_left_matthew_murdock",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1781427872402,
+      "tag": "0003_sweet_slapstick",
+      "breakpoints": true
     }
   ]
 }

@@ -19,6 +19,7 @@ export const parents = pgTable('parents', {
   phone: text('phone'),
   preferredLocale: localeEnum('preferred_locale').notNull().default('fr'),
   consentAcceptedAt: timestamp('consent_accepted_at', { withTimezone: true }),
+  consentVersion: text('consent_version'), // which transparency text they agreed to
   ...timestamps(),
 });
 

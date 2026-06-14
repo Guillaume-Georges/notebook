@@ -5,6 +5,10 @@ export const stageEnum = pgEnum('stage', ['maternelle', 'primaire', 'college', '
 export const adminRoleEnum = pgEnum('admin_role', ['admin', 'member']);
 export const guardianRelationEnum = pgEnum('guardian_relation', ['parent', 'guardian', 'other']);
 export const invitationStatusEnum = pgEnum('invitation_status', ['pending', 'accepted', 'expired']);
+export const verificationPurposeEnum = pgEnum('verification_purpose', [
+  'parent_otp',
+  'admin_password_reset',
+]);
 
 export const postTypeEnum = pgEnum('post_type', ['annonce', 'evenement', 'sondage', 'alerte']);
 export const postStatusEnum = pgEnum('post_status', [
