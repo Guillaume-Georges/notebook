@@ -1,11 +1,15 @@
 import { sql } from '@liaison/db';
 import { adminRouter } from './routers/admin';
+import { familiesRouter } from './routers/families';
+import { invitationsRouter } from './routers/invitations';
 import { onboardingRouter } from './routers/onboarding';
 import { parentRouter } from './routers/parent';
 import { publicProcedure, router } from './trpc';
 
 export const appRouter = router({
   admin: adminRouter,
+  invitations: invitationsRouter,
+  families: familiesRouter,
   onboarding: onboardingRouter,
   parent: parentRouter,
 

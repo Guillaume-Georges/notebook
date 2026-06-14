@@ -20,3 +20,13 @@ export function generateOtp(): string {
   const max = 10 ** OTP_LENGTH;
   return String(randomInt(0, max)).padStart(OTP_LENGTH, '0');
 }
+
+// Invitation code alphabet — no ambiguous glyphs (I/O/0/1), so codes read over
+// the phone or off paper without confusion. Format: XXX-YYYY (e.g. LAO-7K2P).
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+export function generateInviteCode(): string {
+  const pick = (n: number): string =>
+    Array.from({ length: n }, () => CODE_ALPHABET[randomInt(0, CODE_ALPHABET.length)]).join('');
+  return `${pick(3)}-${pick(4)}`;
+}

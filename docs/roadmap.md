@@ -71,7 +71,7 @@ for the console & import only — not the access boundary. Per-locale content li
 **Exit (met):** `drizzle-kit migrate` applied 26 tables to Neon; seed loads
 families/classes/posts; guardianship & translation joins verified; `pnpm -r typecheck` clean.
 
-## Phase 2 — Auth & onboarding (incl. consent) — backend ✅, UI ⏳
+## Phase 2 — Auth & onboarding (incl. consent) ✅
 Admin: email + password, reset via Resend, roles, sessions. Parent: invitation code →
 **email OTP** → **consent / transparency screen** → confirm pre-attached children → account
 (JWT). Minimal console-side invite issue + CSV import.
@@ -99,11 +99,16 @@ Sub-phases:
   consent → confirm pre-attached children → account), bearer-JWT in localStorage, logged-in
   shell with bottom tabs (Fil/Notifs stubs) + Profil screen (coordonnées, enfants, data-rights
   entry points). Locale switcher sets `preferredLocale`; full trilingual UI copy is Phase 7.
-- **2.4 Console invite issue + CSV import** ⏳.
+- **2.4 Console invite issue + CSV import** ✅ — `invitations.issue` (unique code from an
+  unambiguous alphabet) + `invitations.list`; `families.listForInvite` + `families.importCsv`
+  (group roster rows by family → create families/children/invitations in one transaction,
+  match class by label, warn on unmatched). Console "Invitations" tab: issue form + CSV import
+  + emitted-invitations table.
 
-**Backend verified** (live Neon): admin login→cookie→`me` (401 without); parent funnel
+**Verified** (live Neon): admin login→cookie→`me` (401 without); parent funnel
 code→OTP→ticket→JWT→`parent.me` with the pre-attached child linked via guardianship and
-consent recorded; replayed onboarding ticket → `CONFLICT`. `pnpm -r typecheck` + `build` green.
+consent recorded; replayed onboarding ticket → `CONFLICT`; admin issue → code, CSV import →
+families+children+codes with unmatched-class warning. `pnpm -r typecheck` (6/6) + `build` green.
 
 *Design divergence (noted in code):* the confirm mockup shows a phone OTP (+856); v1 is
 **email** OTP per architecture §2 — the PNG will be updated, not the code.
