@@ -1,3 +1,4 @@
+import { TRPCError } from '@trpc/server';
 import { eq, schema } from '@liaison/db';
 import { parentProcedure, router } from '../trpc';
 
@@ -15,6 +16,10 @@ export const parentRouter = router({
       .from(schema.parents)
       .where(eq(schema.parents.id, ctx.parent.id))
       .limit(1);
+    if (!parent) {
+      // Token referenced a parent that no longer exists (e.g. account deleted).
+      throw new TRPCError({ code: 'NOT_FOUND', message: 'Compte introuvable' });
+    }
 
     const children = await ctx.db
       .select({

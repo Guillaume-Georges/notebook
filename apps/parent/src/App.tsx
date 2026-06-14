@@ -1,32 +1,57 @@
 import { colors, fonts } from '@liaison/ui/tokens';
-import { useTranslation } from 'react-i18next';
+import { useEffect, useState } from 'react';
+import { clearToken, getToken } from './auth';
+import { Home } from './screens/Home';
+import { Onboarding } from './screens/Onboarding';
 import { trpc } from './trpc';
 
+/** Auth gate. No token → onboarding. Token → `parent.me`: success shows the app,
+ *  an error means the token is stale (cleared → back to onboarding). */
 export function App() {
-  const { t } = useTranslation();
-  const ping = trpc.health.ping.useQuery();
-  const dbCheck = trpc.health.db.useQuery();
+  const [token, setTokenState] = useState<string | null>(getToken());
+  const utils = trpc.useUtils();
+  const me = trpc.parent.me.useQuery(undefined, { enabled: !!token, retry: false });
 
+  // Stale/invalid token → drop it and return to onboarding.
+  useEffect(() => {
+    if (token && me.isError) {
+      clearToken();
+      setTokenState(null);
+    }
+  }, [token, me.isError]);
+
+  function handleAuthenticated(newToken: string) {
+    setTokenState(newToken);
+    void utils.parent.me.invalidate();
+  }
+
+  function handleLogout() {
+    clearToken();
+    setTokenState(null);
+    utils.parent.me.reset();
+  }
+
+  if (!token) {
+    return <Onboarding onAuthenticated={handleAuthenticated} expired={me.isError} />;
+  }
+  if (me.data) {
+    return <Home me={me.data} onLogout={handleLogout} />;
+  }
+  return <Splash />;
+}
+
+function Splash() {
   return (
-    <main style={{ fontFamily: fonts.sans, maxWidth: 420, margin: '0 auto', padding: 24 }}>
-      <h1 style={{ color: colors.brand }}>Liaison</h1>
-      <p style={{ color: colors.muted }}>
-        {t('surface')} · {t('skeleton')}
-      </p>
-
-      <h2>API</h2>
-      <pre style={{ fontFamily: fonts.mono, background: colors.background, padding: 12 }}>
-        {ping.isLoading ? '…' : JSON.stringify(ping.data, null, 2)}
-      </pre>
-
-      <h2>DB (Neon)</h2>
-      <pre style={{ fontFamily: fonts.mono, background: colors.background, padding: 12 }}>
-        {dbCheck.isLoading
-          ? '…'
-          : dbCheck.error
-            ? `Not connected yet — set DATABASE_URL. (${dbCheck.error.message})`
-            : JSON.stringify(dbCheck.data, null, 2)}
-      </pre>
-    </main>
+    <div
+      style={{
+        minHeight: '100%',
+        display: 'grid',
+        placeItems: 'center',
+        fontFamily: fonts.sans,
+        color: colors.muted,
+      }}
+    >
+      …
+    </div>
   );
 }

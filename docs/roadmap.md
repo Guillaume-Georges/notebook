@@ -95,7 +95,10 @@ Sub-phases:
 - **2.1-UI Admin console** ✅ — email/password login → HttpOnly cookie session →
   guarded shell (sidebar chrome + greeting + logout). `admin.me` gates Login vs Shell;
   cross-origin credentialed cookie flow (Vite → API) verified via CORS preflight.
-- **2.3 Parent app UI** ⏳ — onboarding wizard + full-transparency consent + Profil screen.
+- **2.3 Parent app UI** ✅ — onboarding wizard (welcome/code → email OTP → full-transparency
+  consent → confirm pre-attached children → account), bearer-JWT in localStorage, logged-in
+  shell with bottom tabs (Fil/Notifs stubs) + Profil screen (coordonnées, enfants, data-rights
+  entry points). Locale switcher sets `preferredLocale`; full trilingual UI copy is Phase 7.
 - **2.4 Console invite issue + CSV import** ⏳.
 
 **Backend verified** (live Neon): admin login→cookie→`me` (401 without); parent funnel
